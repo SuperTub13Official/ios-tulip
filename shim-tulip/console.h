@@ -14,7 +14,7 @@
 #endif
 #define FB_BASE		0x9d400000UL
 #define FB_W		1080
-#define FB_H		2280
+#define FB_H            2160
 #define FB_STRIDE	(FB_W * (FB_BPP / 8))
 
 #define RED		0x00ff0000U

@@ -4,7 +4,7 @@
 Usage: python3 -I pack_boot.py STOCK_BOOT_IMG SHIM_BIN PAYLOAD OUT_IMG
 
 STOCK_BOOT_IMG is your own dump of the phone's boot partition (never uploaded anywhere).
-Its header fields, cmdline and ramdisk are reused; the kernel becomes gzip(shim) + the E7T DTB,
+Its header fields, cmdline and ramdisk are reused; the kernel becomes gzip(shim) + the E7S DTB,
 and the ramdisk slot carries the XNU payload. Test with `fastboot boot OUT_IMG`; nothing is flashed.
 """
 import gzip, hashlib, os, struct, sys
@@ -13,7 +13,7 @@ import fdt
 
 
 def e7t_dtbs(stock):
-    """All appended DTBs of the stock kernel that belong to this phone (E7T, SDM636)."""
+    """All appended DTBs of the stock kernel that belong to this phone (E7S, SDM636)."""
     import zlib
     (ks, ka, rs, ra, ss, sa, ta, ps, hv, osv) = struct.unpack("<10I", stock[8:48])
     k = stock[ps:ps + ks]
@@ -27,7 +27,7 @@ def e7t_dtbs(stock):
             blob = tail[i:i + sz]
             root = fdt.parse(blob)["kids"][""]["props"]
             model = b"".join(fdt.strs(root.get("model", b"")) and [root["model"]]).decode("latin1")
-            if "E7T" in model and fdt.u32s(root.get("qcom,msm-id", b""))[:1] == [345]:
+            if "E7S" in model and fdt.u32s(root.get("qcom,msm-id", b""))[:1] == [345]:
                 out.append(blob)
             i += sz
         else:
@@ -74,7 +74,7 @@ def main():
     shim = open(sys.argv[2], "rb").read()
     payload = open(sys.argv[3], "rb").read()
     dtbs = b"".join(e7t_dtbs(stock))
-    assert dtbs, "no E7T DTB in the stock boot image (is this the tulip boot.img?)"
+    assert dtbs, "no E7S DTB in the stock boot image (is this the tulip boot.img?)"
     print("[+]", sys.argv[4], pack_bootimg(stock, gzip.compress(shim, 9, mtime=0) + dtbs, sys.argv[4], payload)[:16], "payload", len(payload))
 
 

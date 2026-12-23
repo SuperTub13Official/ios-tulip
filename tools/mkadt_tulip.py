@@ -61,9 +61,9 @@ GICD, GICD_SIZE = 0x17a00000, 0x10000
 GICR, GICR_SIZE = 0x17b00000, 0x100000
 
 # Framebuffer: Continuous splash left by LK (24-bit RGB888, stride 3240)
-FB, FB_SIZE = 0x9d400000, 1080 * 2280 * 4
-FB_W, FB_H, FB_STRIDE = 1080, 2280, 1080 * 4
-FB_TOP = 96  # pixel rows hidden by the notch / status area are left out of the console
+FB, FB_SIZE = 0x9d400000, 1080 * 2160 * 4
+FB_W, FB_H, FB_STRIDE = 1080, 2160, 1080 * 4
+FB_TOP = 0  # pixel rows hidden by the notch / status area are left out of the console
 
 # Storage: Qualcomm SDHCI eMMC 5.1 host controller
 SDHCI, SDHCI_SIZE = 0x0c0c4000, 0x1000

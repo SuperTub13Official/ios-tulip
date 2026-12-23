@@ -57,7 +57,7 @@ def build_shim(bpp, ping=False, boot=False):
 
 
 def e7t_dtbs(stock):
-    """All appended DTBs of the stock kernel that belong to this phone (E7T, SDM636)."""
+    """All appended DTBs of the stock kernel that belong to this phone (E7S, SDM636)."""
     import zlib
     (ks, ka, rs, ra, ss, sa, ta, ps, hv, osv) = struct.unpack("<10I", stock[8:48])
     k = stock[ps:ps + ks]
@@ -71,7 +71,7 @@ def e7t_dtbs(stock):
             blob = tail[i:i + sz]
             root = fdt.parse(blob)["kids"][""]["props"]
             model = b"".join(fdt.strs(root.get("model", b"")) and [root["model"]]).decode("latin1")
-            if "E7T" in model and fdt.u32s(root.get("qcom,msm-id", b""))[:1] == [345]:
+            if "E7S" in model and fdt.u32s(root.get("qcom,msm-id", b""))[:1] == [345]:
                 out.append(blob)
             i += sz
         else:
@@ -116,7 +116,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     stock = open(STOCK, "rb").read()
     dtbs = b"".join(e7t_dtbs(stock))
-    assert dtbs, "no E7T DTB found"
+    assert dtbs, "no E7S DTB found"
     for bpp in (24, 32):
         shim = build_shim(bpp)
         p = os.path.join(OUT, f"tulip-shim-{bpp}bpp-gz.img")
